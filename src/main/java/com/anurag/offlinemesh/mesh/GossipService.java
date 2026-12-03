@@ -4,6 +4,7 @@ import com.anurag.offlinemesh.entity.MeshDevice;
 import com.anurag.offlinemesh.entity.MeshPacketCopy;
 import com.anurag.offlinemesh.repository.MeshDeviceRepository;
 import com.anurag.offlinemesh.repository.MeshPacketCopyRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,9 +53,8 @@ public class GossipService {
         }
 
         List<MeshPacketCopy> sourceCopies =
-                copyRepository.findByDevice_DeviceCode(
-                        sourceCode
-                );
+                copyRepository.findByDevice_DeviceCode(sourceCode);
+
         int transferred = 0;
         int duplicates = 0;
         int expired = 0;
@@ -63,11 +63,13 @@ public class GossipService {
 
             String packetId = copy.getPacket().getPacketId();
 
-            if (copy.getPacket().getTtl() <= 0) {
+            // Check TTL of this particular copy
+            if (copy.getTtlRemaining() <= 0) {
                 expired++;
                 continue;
             }
 
+            // Check duplicate packet
             if (copyRepository.existsByPacket_PacketIdAndDevice_DeviceCode(
                     packetId,
                     targetCode
@@ -76,17 +78,25 @@ public class GossipService {
                 continue;
             }
 
+            // Decrease TTL before forwarding
+            int remainingTtl = copy.getTtlRemaining() - 1;
+
+            // Create the new packet copy with decreased TTL
             MeshPacketCopy receivedCopy = new MeshPacketCopy(
                     copy.getPacket(),
-                    target
+                    target,
+                    remainingTtl
             );
 
             copyRepository.save(receivedCopy);
+
+            target.setPacketCount(target.getPacketCount() + 1);
 
             transferred++;
         }
 
         Map<String, Object> result = new HashMap<>();
+
         result.put("source", sourceCode);
         result.put("target", targetCode);
         result.put("transferred", transferred);

@@ -28,13 +28,28 @@ public class MeshPacketCopy {
     @Column(nullable = false)
     private Instant receivedAt;
 
+    // Remaining TTL for this particular packet copy
+    @Column(nullable = false)
+    private int ttlRemaining;
+
     protected MeshPacketCopy() {
     }
 
+    // Used when creating the original packet copy
     public MeshPacketCopy(MeshPacket packet, MeshDevice device) {
+        this(packet, device, packet.getTtl());
+    }
+
+    // Used when forwarding a packet to another device
+    public MeshPacketCopy(
+            MeshPacket packet,
+            MeshDevice device,
+            int ttlRemaining
+    ) {
         this.packet = packet;
         this.device = device;
         this.receivedAt = Instant.now();
+        this.ttlRemaining = ttlRemaining;
     }
 
     public Long getId() {
@@ -51,5 +66,15 @@ public class MeshPacketCopy {
 
     public Instant getReceivedAt() {
         return receivedAt;
+    }
+
+    public int getTtlRemaining() {
+        return ttlRemaining;
+    }
+
+    public void decreaseTtlRemaining() {
+        if (ttlRemaining > 0) {
+            ttlRemaining--;
+        }
     }
 }
