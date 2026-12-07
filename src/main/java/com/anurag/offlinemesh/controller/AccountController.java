@@ -51,6 +51,20 @@ public class AccountController {
         return ResponseEntity.status(HttpStatus.CREATED).body(account);
     }
 
+    @PostMapping("/{vpa}/register-key")
+    public ResponseEntity<?> registerPublicKey(
+            @PathVariable String vpa) {
+
+        accountService.registerPublicKey(vpa);
+
+        return ResponseEntity.ok(
+                java.util.Map.of(
+                        "message", "Public key registered successfully",
+                        "vpa", vpa
+                )
+        );
+    }
+
     @GetMapping("/{vpa}")
     public ResponseEntity<Account> getAccount(@PathVariable String vpa) {
         return ResponseEntity.ok(accountService.getAccount(vpa));
@@ -61,3 +75,4 @@ public class AccountController {
         return ResponseEntity.ok(accountService.getAllAccounts());
     }
 }
+

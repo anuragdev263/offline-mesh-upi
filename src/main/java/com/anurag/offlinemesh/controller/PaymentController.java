@@ -1,5 +1,6 @@
 package com.anurag.offlinemesh.controller;
 
+import com.anurag.offlinemesh.dto.PaymentResponse;
 import com.anurag.offlinemesh.entity.PaymentTransaction;
 import com.anurag.offlinemesh.service.PaymentService;
 
@@ -19,9 +20,8 @@ public class PaymentController {
         this.paymentService = paymentService;
     }
 
-    // Create an offline payment
     @PostMapping
-    public ResponseEntity<PaymentTransaction> createPayment(
+    public ResponseEntity<PaymentResponse> createPayment(
             @RequestBody CreatePaymentRequest request) {
 
         PaymentTransaction transaction =
@@ -29,31 +29,33 @@ public class PaymentController {
                         request.senderVpa(),
                         request.receiverVpa(),
                         request.amount(),
-                        request.idempotencyKey()
+                        request.idempotencyKey(),
+                        request.deviceCode()
                 );
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(transaction);
+                .body(PaymentResponse.from(transaction));
     }
 
-    // Settle a pending payment
     @PostMapping("/{reference}/settle")
-    public ResponseEntity<PaymentTransaction> settlePayment(
+    public ResponseEntity<PaymentResponse> settlePayment(
             @PathVariable String reference) {
 
         PaymentTransaction transaction =
                 paymentService.settlePayment(reference);
 
-        return ResponseEntity.ok(transaction);
+        return ResponseEntity.ok(
+                PaymentResponse.from(transaction)
+        );
     }
 
-    // Request data structure
     public record CreatePaymentRequest(
             String senderVpa,
             String receiverVpa,
             BigDecimal amount,
-            String idempotencyKey
+            String idempotencyKey,
+            String deviceCode
     ) {
     }
 }

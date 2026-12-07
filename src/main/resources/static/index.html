@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090e14">
+
+    <title>Offline Mesh UPI | Network Operations Center</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">⌘</div>
+
+            <div>
+                <strong>UPI MESH</strong>
+                <small>OFFLINE PAYMENT NETWORK</small>
+            </div>
+        </div>
+
+        <div class="nav-label">Workspace</div>
+
+        <nav class="nav">
+
+            <a href="#overview" class="active" data-page="overview">
+                <span>◈</span> Overview
+            </a>
+
+            <a href="#payments" data-page="payments">
+                <span>⇄</span> Payments
+            </a>
+
+            <a href="#network" data-page="network">
+                <span>⌘</span> Mesh topology
+            </a>
+
+            <a href="#devices" data-page="devices">
+                <span>▣</span> Devices
+            </a>
+
+            <a href="#packets" data-page="packets">
+                <span>▤</span> Packet monitor
+            </a>
+
+            <a href="#transactions" data-page="transactions">
+                <span>▥</span> Transactions
+            </a>
+
+            <a href="#activity" data-page="activity">
+                <span>≋</span> Activity stream
+            </a>
+
+        </nav>
+
+        <!-- BACKEND CONNECTION -->
+        <div class="sidebar-bottom">
+
+            <div class="service-card">
+
+                <div class="service-head">
+
+                    <span>
+                        <i class="dot" id="connectionDot"></i>
+                        Backend connection
+                    </span>
+
+                    <b id="connectionLabel">Checking</b>
+
+                </div>
+
+                <p id="connectionDetail">
+                    Connecting to localhost:8083
+                </p>
+
+            </div>
+
+            <div class="sidebar-foot">
+                LOCAL DEVELOPMENT DEMO · NOT CONNECTED TO NPCI
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOP HEADER -->
+        <header class="topbar">
+
+            <div>
+
+                <div class="eyebrow">
+                    OFFLINE-FIRST PAYMENT INFRASTRUCTURE
+                </div>
+
+                <h1 id="pageTitle">
+                    Network Operations Center
+                </h1>
+
+            </div>
+
+            <div class="top-actions">
+
+                <span class="system-pill">
+                    <i class="dot"></i>
+                    <span>LOCAL SIMULATION</span>
+                </span>
+
+                <button
+                        class="icon-btn"
+                        id="refreshButton"
+                        title="Refresh data">
+                    ↻
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- ================================= -->
+        <!-- OVERVIEW PAGE -->
+        <!-- ================================= -->
+
+        <section class="page active" id="page-overview">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Network overview</h2>
+
+                    <p>
+                        Live account and device data retrieved
+                        from your Spring Boot backend.
+                    </p>
+
+                </div>
+
+                <button
+                        class="btn primary"
+                        data-goto="payments">
+
+                    ＋ New payment
+
+                </button>
+
+            </div>
+
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+
+                <article class="panel stat">
+
+                    <div class="stat-top">
+
+                        <span>Registered accounts</span>
+
+                        <b class="stat-icon teal">◉</b>
+
+                    </div>
+
+                    <strong id="statAccounts">—</strong>
+
+                    <small>Accounts returned by API</small>
+
+                </article>
+
+
+                <article class="panel stat">
+
+                    <div class="stat-top">
+
+                        <span>Mesh devices</span>
+
+                        <b class="stat-icon blue">▣</b>
+
+                    </div>
+
+                    <strong id="statDevices">—</strong>
+
+                    <small>
+                        <span id="statOnline">—</span> online
+                    </small>
+
+                </article>
+
+
+                <article class="panel stat">
+
+                    <div class="stat-top">
+
+                        <span>Stored packet copies</span>
+
+                        <b class="stat-icon gold">▤</b>
+
+                    </div>
+
+                    <strong id="statCopies">—</strong>
+
+                    <small>Sum of device packet counts</small>
+
+                </article>
+
+
+                <article class="panel stat">
+
+                    <div class="stat-top">
+
+                        <span>Payments this session</span>
+
+                        <b class="stat-icon green">↗</b>
+
+                    </div>
+
+                    <strong id="statPayments">0</strong>
+
+                    <small>Created from this dashboard session</small>
+
+                </article>
+
+            </div>
+
+
+            <!-- LIVE MESH NETWORK -->
+            <section class="panel mesh-live-panel">
+
+                <div class="panel-heading mesh-live-heading">
+
+                    <div>
+
+                        <h3>Live mesh network</h3>
+
+                        <p>
+                            Registered backend devices ·
+                            packet routes are visualized when gossip succeeds.
+                        </p>
+
+                    </div>
+
+
+                    <div class="mesh-live-actions">
+
+                        <span class="live-indicator">
+
+                            <i class="dot online"></i>
+
+                            BACKEND DEVICE STATUS
+
+                        </span>
+
+
+                        <a
+                                class="btn secondary small"
+                                href="#network"
+                                data-goto="network">
+
+                            Open network controls ↗
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ANIMATED TOPOLOGY CONTAINER -->
+                <div
+                        id="overviewMeshTopology"
+                        class="mesh-visual"
+                        aria-label="Visual representation of registered mesh devices">
+
+                    <div class="empty">
+                        Loading mesh devices…
+                    </div>
+
+                </div>
+
+
+                <!-- NETWORK LEGEND -->
+                <div class="mesh-visual-foot">
+
+                    <span>
+                        <i class="legend-node online"></i>
+                        Online device
+                    </span>
+
+                    <span>
+                        <i class="legend-node offline"></i>
+                        Offline device
+                    </span>
+
+                    <span>
+                        <i class="legend-line"></i>
+                        Illustrative mesh route
+                    </span>
+
+                    <span class="foot-note">
+                        Routes are illustrative; no GPS or radio-link
+                        data is collected.
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- ACCOUNT BALANCES AND DEVICES -->
+            <div class="two-column">
+
+                <!-- ACCOUNTS -->
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h3>Account balances</h3>
+
+                            <p>Current account records</p>
+
+                        </div>
+
+                        <span class="tag">
+                            ACCOUNTS API
+                        </span>
+
+                    </div>
+
+
+                    <div class="table-wrap">
+
+                        <table>
+
+                            <thead>
+
+                            <tr>
+                                <th>ACCOUNT HOLDER</th>
+                                <th>VPA</th>
+                                <th>BALANCE</th>
+                                <th>STATUS</th>
+                            </tr>
+
+                            </thead>
+
+                            <tbody id="accountRows">
+
+                            <tr>
+                                <td colspan="4" class="empty">
+                                    Loading accounts…
+                                </td>
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </article>
+
+
+                <!-- DEVICE LIST -->
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h3>Mesh devices</h3>
+
+                            <p>Registered device availability</p>
+
+                        </div>
+
+                        <a
+                                href="#devices"
+                                data-goto="devices">
+
+                            Manage →
+
+                        </a>
+
+                    </div>
+
+
+                    <div
+                            id="overviewDevices"
+                            class="device-list">
+
+                        <div class="empty">
+                            Loading devices…
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- RECENT ACTIVITY -->
+            <article class="panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <h3>Recent dashboard activity</h3>
+
+                        <p>
+                            Actions performed in this browser session
+                        </p>
+
+                    </div>
+
+                    <a
+                            href="#activity"
+                            data-goto="activity">
+
+                        View stream →
+
+                    </a>
+
+                </div>
+
+
+                <div
+                        id="recentActivity"
+                        class="activity-list">
+
+                    <div class="empty">
+                        No activity yet.
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+
+        <!-- ================================= -->
+        <!-- PAYMENTS PAGE -->
+        <!-- ================================= -->
+
+        <section class="page" id="page-payments">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Payment simulator</h2>
+
+                    <p>
+                        Create a pending payment instruction
+                        using the existing payment API.
+                    </p>
+
+                </div>
+
+                <span class="tag">
+                    POST /api/payments
+                </span>
+
+            </div>
+
+
+            <div class="two-column payment-layout">
+
+
+                <!-- PAYMENT FORM -->
+                <article class="panel form-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h3>Payment details</h3>
+
+                            <p>
+                                All fields are sent to PaymentController
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <form id="paymentForm">
+
+                        <label>
+
+                            Sender VPA
+
+                            <select id="senderVpa" required>
+
+                                <option value="">
+                                    Loading accounts…
+                                </option>
+
+                            </select>
+
+                        </label>
+
+
+                        <label>
+
+                            Receiver VPA
+
+                            <select id="receiverVpa" required>
+
+                                <option value="">
+                                    Loading accounts…
+                                </option>
+
+                            </select>
+
+                        </label>
+
+
+                        <div class="form-grid">
+
+                            <label>
+
+                                Amount (₹)
+
+                                <input
+                                        id="paymentAmount"
+                                        type="number"
+                                        min="0.01"
+                                        step="0.01"
+                                        value="100"
+                                        required>
+
+                            </label>
+
+
+                            <label>
+
+                                Originating device
+
+                                <select id="paymentDevice" required>
+
+                                    <option value="">
+                                        Register/select device
+                                    </option>
+
+                                </select>
+
+                            </label>
+
+                        </div>
+
+
+                        <label>
+
+                            Idempotency key
+
+                            <div class="inline-field">
+
+                                <input
+                                        id="idempotencyKey"
+                                        required>
+
+                                <button
+                                        type="button"
+                                        class="btn secondary"
+                                        id="generateKey">
+
+                                    Generate
+
+                                </button>
+
+                            </div>
+
+                        </label>
+
+
+                        <button
+                                class="btn primary full"
+                                type="submit"
+                                id="createPaymentButton">
+
+                            Create pending payment →
+
+                        </button>
+
+
+                        <p class="hint">
+
+                            The device code is mandatory in your
+                            PaymentController. Reuse the same
+                            idempotency key only when intentionally
+                            testing duplicate submission.
+
+                        </p>
+
+                    </form>
+
+                </article>
+
+
+
+                <!-- PAYMENT RESPONSE -->
+                <article class="panel result-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h3>Payment response</h3>
+
+                            <p>Latest backend response</p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                            id="paymentResult"
+                            class="result-box">
+
+                        <div class="empty">
+                            No payment request submitted yet.
+                        </div>
+
+                    </div>
+
+
+                    <button
+                            id="settleLatestButton"
+                            class="btn secondary full"
+                            disabled>
+
+                        Settle latest pending payment
+
+                    </button>
+
+
+                    <p class="hint">
+
+                        Settlement uses
+                        POST /api/payments/{reference}/settle.
+                        It is a separate operation.
+
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ================================= -->
+        <!-- MESH TOPOLOGY PAGE -->
+        <!-- ================================= -->
+
+        <section class="page" id="page-network">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Mesh topology</h2>
+
+                    <p>
+                        Live device roster and gossip controls
+                        backed by the Spring Boot APIs.
+                    </p>
+
+                </div>
+
+
+                <button
+                        class="btn secondary"
+                        id="reloadNetwork">
+
+                    ↻ Refresh topology
+
+                </button>
+
+            </div>
+
+
+            <!-- TOPOLOGY VISUALIZATION -->
+            <article class="panel">
+
+                <div class="topology-legend">
+
+                    <span>
+                        <i class="legend-node online"></i>
+                        Online
+                    </span>
+
+                    <span>
+                        <i class="legend-node offline"></i>
+                        Offline
+                    </span>
+
+                    <span>
+                        <i class="legend-line"></i>
+                        Illustrative route (not a measured radio link)
+                    </span>
+
+                </div>
+
+
+                <div
+                        id="topology"
+                        class="mesh-visual mesh-visual-large">
+
+                    <div class="empty">
+                        Loading devices…
+                    </div>
+
+                </div>
+
+            </article>
+
+
+
+            <!-- GOSSIP CONTROLS -->
+            <article class="panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <h3>Gossip propagation</h3>
+
+                        <p>
+                            Forward eligible packet copies
+                            from one device to another.
+                        </p>
+
+                    </div>
+
+                    <span class="tag">
+                        POST /api/mesh/gossip
+                    </span>
+
+                </div>
+
+
+                <form
+                        id="gossipForm"
+                        class="gossip-form">
+
+
+                    <label>
+
+                        Source device
+
+                        <select id="gossipSource" required>
+
+                        </select>
+
+                    </label>
+
+
+                    <span class="arrow">
+                        →
+                    </span>
+
+
+                    <label>
+
+                        Target device
+
+                        <select id="gossipTarget" required>
+
+                        </select>
+
+                    </label>
+
+
+                    <button
+                            class="btn primary"
+                            type="submit">
+
+                        Run gossip
+
+                    </button>
+
+                </form>
+
+
+                <div
+                        id="gossipResult"
+                        class="inline-result">
+
+                    No gossip operation run yet.
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+
+        <!-- ================================= -->
+        <!-- DEVICES PAGE -->
+        <!-- ================================= -->
+
+        <section class="page" id="page-devices">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Device management</h2>
+
+                    <p>
+                        Register mesh devices and control
+                        their online status.
+                    </p>
+
+                </div>
+
+                <span class="tag">
+                    /api/mesh/devices
+                </span>
+
+            </div>
+
+
+            <div class="two-column">
+
+
+                <!-- REGISTER DEVICE -->
+                <article class="panel form-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h3>Register device</h3>
+
+                            <p>Create a device record</p>
+
+                        </div>
+
+                    </div>
+
+
+                    <form id="deviceForm">
+
+
+                        <label>
+
+                            Device code
+
+                            <input
+                                    id="deviceCode"
+                                    placeholder="phone-03"
+                                    required>
+
+                        </label>
+
+
+                        <label>
+
+                            Device name
+
+                            <input
+                                    id="deviceName"
+                                    placeholder="Anurag's Phone"
+                                    required>
+
+                        </label>
+
+
+                        <label class="checkbox-label">
+
+                            <input
+                                    id="deviceBridge"
+                                    type="checkbox">
+
+                            This device is a bridge
+
+                        </label>
+
+
+                        <button
+                                class="btn primary full"
+                                type="submit">
+
+                            Register device
+
+                        </button>
+
+                    </form>
+
+                </article>
+
+
+
+                <!-- REGISTERED DEVICES -->
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h3>Registered devices</h3>
+
+                            <p>Set device availability</p>
+
+                        </div>
+
+
+                        <button
+                                class="btn secondary small"
+                                id="reloadDevices">
+
+                            Refresh
+
+                        </button>
+
+                    </div>
+
+
+                    <div
+                            id="deviceManagementList"
+                            class="device-list">
+
+                        <div class="empty">
+                            Loading devices…
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ================================= -->
+        <!-- PACKET MONITOR PAGE -->
+        <!-- ================================= -->
+
+        <section class="page" id="page-packets">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Packet monitor</h2>
+
+                    <p>
+                        Create a mesh packet and inspect
+                        the immediate API response.
+                    </p>
+
+                </div>
+
+                <span class="tag">
+                    POST /api/mesh/packets
+                </span>
+
+            </div>
+
+
+            <div class="two-column">
+
+
+                <!-- CREATE PACKET -->
+                <article class="panel form-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h3>Create packet</h3>
+
+                            <p>
+                                Uses the exact
+                                MeshPacketController request fields
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <form id="packetForm">
+
+
+                        <label>
+
+                            Sender VPA
+
+                            <input
+                                    id="packetSender"
+                                    placeholder="anurag@meshupi"
+                                    required>
+
+                        </label>
+
+
+                        <label>
+
+                            Receiver VPA
+
+                            <input
+                                    id="packetReceiver"
+                                    placeholder="akshay@meshupi"
+                                    required>
+
+                        </label>
+
+
+                        <div class="form-grid">
+
+
+                            <label>
+
+                                Amount (₹)
+
+                                <input
+                                        id="packetAmount"
+                                        type="number"
+                                        min="0.01"
+                                        step="0.01"
+                                        value="100"
+                                        required>
+
+                            </label>
+
+
+                            <label>
+
+                                TTL
+
+                                <input
+                                        id="packetTtl"
+                                        type="number"
+                                        min="1"
+                                        value="5"
+                                        required>
+
+                            </label>
+
+                        </div>
+
+
+                        <label>
+
+                            Originating device
+
+                            <select
+                                    id="packetDevice"
+                                    required>
+
+                            </select>
+
+                        </label>
+
+
+                        <label>
+
+                            Encrypted payload
+
+                            <input
+                                    id="packetPayload"
+                                    value="DEMO_PLACEHOLDER_NOT_ENCRYPTED"
+                                    required>
+
+                        </label>
+
+
+                        <button
+                                class="btn primary full"
+                                type="submit">
+
+                            Create mesh packet
+
+                        </button>
+
+
+                        <p class="hint warning">
+
+                            The default payload is explicitly a
+                            test placeholder. It is NOT encrypted
+                            payment data. Do not treat this operation
+                            as a secure payment flow.
+
+                        </p>
+
+                    </form>
+
+                </article>
+
+
+
+                <!-- PACKET RESPONSE -->
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h3>Latest packet response</h3>
+
+                            <p>
+                                Packet creation result from backend
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <pre
+                            id="packetResult"
+                            class="code-result">
+
+No packet created in this session.
+
+                    </pre>
+
+
+                    <div class="notice">
+
+                        The current backend API reference documents
+                        packet creation but not a GET packet-history
+                        endpoint. This panel shows the response from
+                        the latest creation request only.
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ================================= -->
+        <!-- TRANSACTIONS PAGE -->
+        <!-- ================================= -->
+
+        <section class="page" id="page-transactions">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Transaction ledger</h2>
+
+                    <p>
+                        Payments created during this browser session.
+                        Persistent history requires a backend GET endpoint.
+                    </p>
+
+                </div>
+
+                <span class="tag">
+                    SESSION VIEW
+                </span>
+
+            </div>
+
+
+            <article class="panel">
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+
+                        <tr>
+
+                            <th>REFERENCE</th>
+                            <th>SENDER</th>
+                            <th>RECEIVER</th>
+                            <th>AMOUNT</th>
+                            <th>STATUS</th>
+                            <th>CREATED</th>
+                            <th>ACTION</th>
+
+                        </tr>
+
+                        </thead>
+
+
+                        <tbody id="transactionRows">
+
+                        <tr>
+
+                            <td
+                                    colspan="7"
+                                    class="empty">
+
+                                No payments created in this session.
+
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+
+        <!-- ================================= -->
+        <!-- ACTIVITY STREAM PAGE -->
+        <!-- ================================= -->
+
+        <section class="page" id="page-activity">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Activity stream</h2>
+
+                    <p>
+                        Frontend-side record of API actions
+                        and responses in this browser session.
+                    </p>
+
+                </div>
+
+
+                <button
+                        class="btn secondary"
+                        id="clearActivity">
+
+                    Clear activity
+
+                </button>
+
+            </div>
+
+
+            <article class="panel">
+
+                <div
+                        id="activityStream"
+                        class="activity-list">
+
+                    <div class="empty">
+                        No activity yet.
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+
+            Offline Mesh UPI · Simulated mesh network ·
+            Educational prototype · Not connected to UPI / NPCI
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+
+<!-- TOAST NOTIFICATIONS -->
+<div
+        id="toast"
+        class="toast"
+        role="status">
+
+</div>
+
+
+
+<!-- JAVASCRIPT FILES -->
+
+<script src="js/api.js"></script>
+
+<script src="js/ui.js"></script>
+
+<script src="js/dashboard.js"></script>
+
+<script src="js/payments.js"></script>
+
+<script src="js/devices.js"></script>
+
+<script src="js/mesh.js"></script>
+
+<script src="js/transactions.js"></script>
+
+<script src="js/app.js"></script>
+
+
+</body>
+</html>

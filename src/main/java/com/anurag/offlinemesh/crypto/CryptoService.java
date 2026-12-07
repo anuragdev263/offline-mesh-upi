@@ -13,6 +13,9 @@ import javax.crypto.spec.OAEPParameterSpec;
 import javax.crypto.spec.PSource;
 import java.util.Base64;
 
+import java.security.spec.X509EncodedKeySpec;
+import java.security.spec.PKCS8EncodedKeySpec;
+
 @Service
 public class CryptoService {
 
@@ -160,6 +163,47 @@ public class CryptoService {
 
         return signature.verify(
                 Base64.getDecoder().decode(signedData)
+        );
+    }
+
+
+    // Convert public key into Base64
+    public String encodePublicKey(PublicKey publicKey) {
+
+        return Base64.getEncoder()
+                .encodeToString(publicKey.getEncoded());
+    }
+
+    // Convert private key into Base64
+    public String encodePrivateKey(PrivateKey privateKey) {
+
+        return Base64.getEncoder()
+                .encodeToString(privateKey.getEncoded());
+    }
+
+    // Reconstruct public key
+    public PublicKey decodePublicKey(String encodedKey)
+            throws Exception {
+
+        byte[] decoded = Base64.getDecoder().decode(encodedKey);
+
+        KeyFactory factory = KeyFactory.getInstance(RSA);
+
+        return factory.generatePublic(
+                new X509EncodedKeySpec(decoded)
+        );
+    }
+
+    // Reconstruct private key
+    public PrivateKey decodePrivateKey(String encodedKey)
+            throws Exception {
+
+        byte[] decoded = Base64.getDecoder().decode(encodedKey);
+
+        KeyFactory factory = KeyFactory.getInstance(RSA);
+
+        return factory.generatePrivate(
+                new PKCS8EncodedKeySpec(decoded)
         );
     }
 }
